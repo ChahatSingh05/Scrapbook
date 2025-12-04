@@ -1,0 +1,37 @@
+package servlet;
+
+import db.DBConnect;
+import java.io.*;
+import javax.servlet.*;
+import javax.servlet.http.*;
+import java.sql.*;
+
+public class LoginServlet extends HttpServlet {
+    protected void doPost(HttpServletRequest req, HttpServletResponse resp)
+            throws ServletException, IOException {
+
+        String email=req.getParameter("email");
+        String pass=req.getParameter("password");
+
+        try {
+            Connection con = DBConnect.getConn();
+            PreparedStatement ps = con.prepareStatement(
+                "SELECT * FROM users WHERE email=? AND password=?"
+            );
+            ps.setString(1, email);
+            ps.setString(2, pass);
+
+            ResultSet rs = ps.executeQuery();
+
+            if(rs.next()){
+                HttpSession session=req.getSession();
+                session.setAttribute("uid", rs.getInt("id"));
+                session.setAttribute("uname", rs.getString("name"));
+                resp.sendRedirect("home.jsp");
+            }
+            else{
+                resp.getWriter().println("Invalid login");
+            }
+        } catch(Exception e){ e.printStackTrace(); }
+    }
+}
